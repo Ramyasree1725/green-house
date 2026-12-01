@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GreenLoop – Smart Environmental & Waste Management Ecosystem</title>
+  <style>
+    :root {
+      --emerald-950: #022c22;
+      --emerald-900: #064e3b;
+      --emerald-700: #047857;
+      --emerald-600: #059669;
+      --emerald-500: #10b981;
+      --emerald-100: #d1fae5;
+      --emerald-50: #ecfdf5;
+      --slate-900: #0f172a;
+      --slate-600: #475569;
+      --slate-200: #e2e8f0;
+      --rose-600: #e11d48;
+      --amber-600: #d97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: #f3faf7; color: var(--slate-900); display: flex; min-height: 100vh; }
+    .sidebar { width: 280px; background: var(--emerald-950); color: #fff; display: flex; flex-direction: column; flex-shrink: 0; }
+    .brand { padding: 18px 20px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 12px; }
+    .brand-icon { width: 38px; height: 38px; border-radius: 10px; background: var(--emerald-500); color: var(--emerald-950); display: grid; place-items: center; font-weight: 900; font-size: 18px; }
+    .nav { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 4px; max-height: calc(100vh - 76px); }
+    .nav-btn { background: transparent; border: none; color: #d1fae5; padding: 9px 12px; border-radius: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; text-align: left; transition: 0.15s; }
+    .nav-btn:hover { background: rgba(16,185,129,0.16); }
+    .nav-btn.active { background: var(--emerald-500); color: var(--emerald-950); font-weight: 700; }
+    .nav-group { font-size: 10px; opacity: 0.7; }
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar { background: #fff; border-bottom: 1px solid var(--emerald-100); padding: 12px 24px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 20; }
+    .content { padding: 24px; flex: 1; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin-bottom: 20px; }
+    .card { background: #fff; border: 1px solid var(--emerald-100); border-radius: 16px; padding: 18px; box-shadow: 0 1px 3px rgba(2,44,34,0.04); }
+    .card-dark { background: linear-gradient(135deg, var(--emerald-950), var(--emerald-900)); color: #fff; border-radius: 16px; padding: 20px; }
+    .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--emerald-700); letter-spacing: 0.04em; }
+    .kpi-val { font-size: 28px; font-weight: 800; color: var(--emerald-950); margin: 6px 0 2px; }
+    .kpi-sub { font-size: 12px; color: var(--slate-600); }
+    .btn { border: none; border-radius: 10px; padding: 9px 14px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: 0.15s; }
+    .btn-primary { background: var(--emerald-600); color: #fff; }
+    .btn-primary:hover { background: var(--emerald-700); }
+    .btn-soft { background: var(--emerald-50); color: var(--emerald-900); border: 1px solid var(--emerald-100); }
+    .btn-danger { background: #ffe4e6; color: var(--rose-600); }
+    input, select, textarea { width: 100%; padding: 8px 11px; border: 1px solid var(--slate-200); border-radius: 10px; font-size: 13px; background: #fff; }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--emerald-500); border-color: transparent; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { background: var(--emerald-950); color: #ecfdf5; text-align: left; padding: 10px 12px; font-size: 11px; text-transform: uppercase; }
+    td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; }
+    tr:hover td { background: #f7fcfa; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--emerald-100); color: var(--emerald-900); }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-crit { background: #ffe4e6; color: #9f1239; }
+    .bar-bg { height: 10px; border-radius: 999px; background: var(--emerald-100); overflow: hidden; margin-top: 6px; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #10b981, #0d9488); border-radius: 999px; transition: width 0.3s; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: var(--emerald-900); color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.18); z-index: 99; display: none; }
+    .param-box { background: #0f172a; color: #a7f3d0; font-family: Consolas, monospace; font-size: 11.5px; padding: 12px; border-radius: 12px; overflow-x: auto; margin-top: 14px; }
+    @media (max-width: 860px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; }
+      .nav { max-height: 220px; flex-direction: row; flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">G</div>
+      <div>
+        <div style="font-weight:800;font-size:16px;">GreenLoop</div>
+        <div style="font-size:11px;color:#6ee7b7;">25 Modules • 7 Roles</div>
+      </div>
+    </div>
+    <nav class="nav" id="sidebarNav"></nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div>
+        <div id="pageTitle" style="font-weight:800;font-size:17px;color:#022c22;">3. Dashboard</div>
+        <div id="userStatus" style="font-size:12px;color:#475569;"></div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <span class="badge" id="apiModeBadge">Interactive Local API Engine</span>
+        <select id="roleSwitcher" style="width:auto;font-weight:600;background:#ecfdf5;border-color:#a7f3d0;"></select>
+      </div>
+    </header>
+
+    <main class="content">
+      <div id="viewRoot"></div>
+      <div class="param-box" id="paramLog">
+        <strong>Last API Parameter Dispatch:</strong> Ready — interact with any module to inspect live endpoint & validated JSON payload.
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const ROLES = [
+      { id: 'super_admin', label: 'Super Admin', name: 'Aarav Sharma', email: 'superadmin@greenloop.eco' },
+      { id: 'municipality_admin', label: 'Government / Municipality Admin', name: 'Priya Nair', email: 'municipality@greenloop.eco' },
+      { id: 'collection_agency', label: 'Waste Collection Agency', name: 'Vikram Reddy', email: 'agency@greenloop.eco' },
+      { id: 'recycling_company', label: 'Recycling Company', name: 'Meera Kapoor', email: 'recycler@greenloop.eco' },
+      { id: 'field_worker', label: 'Field Worker', name: 'Raju Verma', email: 'worker@greenloop.eco' },
+      { id: 'citizen', label: 'Individual Citizen', name: 'Ananya Rao', email: 'citizen@greenloop.eco' },
+      { id: 'organization', label: 'Business / Organization', name: 'EcoTech Towers', email: 'business@greenloop.eco' },
+    ];
+
+    const MODULES = [
+      { id: 'dashboard', num: 3, name: 'Dashboard', group: 'Core' },
+      { id: 'waste', num: 4, name: 'Waste Management', group: 'Core' },
+      { id: 'reporting', num: 5, name: 'Smart Waste Reporting', group: 'Core' },
+      { id: 'collections', num: 6, name: 'Collection Management', group: 'Ops' },
+      { id: 'routes', num: 7, name: 'Route Management', group: 'Ops' },
+      { id: 'recycling', num: 8, name: 'Recycling Management', group: 'Ops' },
+      { id: 'classification', num: 9, name: 'Waste Classification', group: 'AI' },
+      { id: 'bins', num: 10, name: 'Bin Management', group: 'IoT' },
+      { id: 'pollution', num: 11, name: 'Pollution Monitoring', group: 'Env' },
+      { id: 'carbon', num: 12, name: 'Carbon Tracking', group: 'Env' },
+      { id: 'sustainability', num: 13, name: 'Sustainability Score', group: 'Env' },
+      { id: 'rewards', num: 14, name: 'Rewards', group: 'Social' },
+      { id: 'marketplace', num: 15, name: 'Marketplace', group: 'Trade' },
+      { id: 'organizations', num: 16, name: 'Organization Management', group: 'Ops' },
+      { id: 'workers', num: 17, name: 'Worker Management', group: 'Ops' },
+      { id: 'payments', num: 18, name: 'Payment Management', group: 'Trade' },
+      { id: 'notifications', num: 19, name: 'Notifications', group: 'Core' },
+      { id: 'analytics', num: 20, name: 'Analytics', group: 'AI' },
+      { id: 'ai-assistant', num: 21, name: 'AI Assistant', group: 'AI' },
+      { id: 'complaints', num: 22, name: 'Complaint Management', group: 'Social' },
+      { id: 'education', num: 23, name: 'Education Center', group: 'Social' },
+      { id: 'community', num: 24, name: 'Community', group: 'Social' },
+      { id: 'users', num: 2, name: 'User Management', group: 'Admin' },
+      { id: 'super-admin', num: 25, name: 'Super Admin Panel', group: 'Admin' },
+      { id: 'auth', num: 1, name: 'Authentication & OTP', group: 'Access' },
+    ];
+
+    const ROLE_PERMISSIONS = {
+      super_admin: MODULES.map(m => m.id),
+      municipality_admin: MODULES.filter(m => m.id !== 'super-admin').map(m => m.id),
+      collection_agency: ['auth','dashboard','waste','reporting','collections','routes','classification','bins','workers','payments','notifications','analytics','ai-assistant','complaints'],
+      recycling_company: ['auth','dashboard','waste','recycling','classification','carbon','sustainability','marketplace','payments','notifications','analytics','ai-assistant'],
+      field_worker: ['auth','dashboard','waste','reporting','collections','routes','classification','bins','notifications','ai-assistant','complaints'],
+      citizen: ['auth','dashboard','waste','reporting','collections','classification','bins','pollution','carbon','sustainability','rewards','marketplace','payments','notifications','ai-assistant','complaints','education','community'],
+      organization: ['auth','dashboard','waste','reporting','collections','recycling','classification','carbon','sustainability','rewards','marketplace','organizations','payments','notifications','analytics','ai-assistant','complaints','community'],
+    };
+
+    const db = {
+      activeModule: 'dashboard',
+      currentRole: 'super_admin',
+      userPoints: 4850,
+      otpGenerated: '',
+      waste: [
+        { id: 'wst-101', title: 'HDPE Plastic Packaging', category: 'Plastic', weightKg: 245, zone: 'Zone C', carbonSavedKg: 416.5, status: 'recycled' },
+        { id: 'wst-102', title: 'Residential Organic Batch', category: 'Organic', weightKg: 580, zone: 'Zone A', carbonSavedKg: 319.0, status: 'collected' },
+        { id: 'wst-103', title: 'Server Rack E-Waste', category: 'E-Waste', weightKg: 135, zone: 'Zone C', carbonSavedKg: 675.0, status: 'processing' },
+      ],
+      reporting: [
+        { id: 'rep-201', title: 'Overflowing bin Metro Gate 2', category: 'Plastic', severity: 'high', location: '17.4435, 78.3772', status: 'dispatched' },
+        { id: 'rep-202', title: 'Illegal metal dumping', category: 'Metal', severity: 'critical', location: '17.4921, 78.3911', status: 'open' },
+      ],
+      collections: [
+        { id: 'col-301', pickupCode: 'PK-901', address: 'EcoTech Towers Phase 2', wasteType: 'E-Waste', scheduledDate: '2026-12-02', worker: 'Raju Verma', status: 'scheduled' },
+        { id: 'col-302', pickupCode: 'PK-902', address: 'Greenwood Apartments', wasteType: 'Organic', scheduledDate: '2026-12-01', worker: 'Raju Verma', status: 'in_progress' },
+      ],
+      routes: [
+        { id: 'rte-401', name: 'Central Morning Eco Loop', zone: 'Zone A', driver: 'Raju Verma', distanceKm: 18.4, efficiencyScore: 94, status: 'active' },
+        { id: 'rte-402', name: 'Tech Corridor E-Waste Express', zone: 'Zone C', driver: 'Suresh Babu', distanceKm: 24.1, efficiencyScore: 97, status: 'optimized' },
+      ],
+      recycling: [
+        { id: 'rec-501', batchCode: 'RB-2026-01', material: 'HDPE Plastic', facility: 'GreenCycle MRF', inputKg: 1200, recoveredKg: 1092, status: 'completed' },
+        { id: 'rec-502', batchCode: 'RB-2026-02', material: 'E-Waste & PCB', facility: 'Aura Metal Recovery', inputKg: 450, recoveredKg: 396, status: 'processing' },
+      ],
+      classifications: [
+        { id: 'cls-601', itemName: 'Clear PET Bottle', detectedCategory: 'Plastic (PET-1)', confidence: 97.4, recommendedBin: 'Blue Plastic Bin', co2SavedKg: 1.7, estimatedPoints: 25 },
+      ],
+      bins: [
+        { id: 'BIN-01', location: 'Central Metro Plaza', zone: 'Zone A', wasteType: 'Plastic & Metal', fillLevel: 88, temp: 29, battery: 82 },
+        { id: 'BIN-02', location: 'EcoTech Gate 1', zone: 'Zone C', wasteType: 'E-Waste', fillLevel: 42, temp: 24, battery: 95 },
+        { id: 'BIN-03', location: 'Sector 12 Market', zone: 'Zone B', wasteType: 'Organic', fillLevel: 76, temp: 31, battery: 68 },
+      ],
+      pollution: [
+        { id: 'pol-701', station: 'Central Plaza Sensor', zone: 'Zone A', aqi: 62, pm25: 18.4, waterPh: 7.2, status: 'good' },
+        { id: 'pol-702', station: 'North Industrial Ring', zone: 'Zone B', aqi: 138, pm25: 54.6, waterPh: 6.4, status: 'moderate_alert' },
+      ],
+      carbon: [
+        { id: 'crb-801', entity: 'EcoTech Towers', month: 'Nov 2026', grossKg: 4200, offsetKg: 2590, netKg: 1610, status: 'on_track' },
+        { id: 'crb-802', entity: 'GreenCycle MRF', month: 'Nov 2026', grossKg: 3100, offsetKg: 3160, netKg: -60, status: 'carbon_negative' },
+      ],
+      sustainability: [
+        { id: 'sus-901', entity: 'EcoTech Towers', diversionRate: 89, energyEfficiency: 92, overallScore: 92, tier: 'Platinum Green' },
+        { id: 'sus-902', entity: 'Zone A - Central', diversionRate: 84, energyEfficiency: 85, overallScore: 86, tier: 'Gold Eco' },
+      ],
+      rewards: [
+        { id: 'rwd-1', title: 'Metro Green Pass (₹250)', category: 'Transit', cost: 500, stock: 45 },
+        { id: 'rwd-2', title: 'Home Composting Kit', category: 'Eco Gear', cost: 850, stock: 22 },
+        { id: 'rwd-3', title: 'Plant 5 Native Trees', category: 'Offset', cost: 400, stock: 100 },
+      ],
+      marketplace: [
+        { id: 'mkt-1', material: 'Sorted HDPE Flakes', seller: 'GreenCycle MRF', quantityKg: 1500, pricePerKg: 42, status: 'available' },
+        { id: 'mkt-2', material: 'Baled Kraft Cardboard', seller: 'EcoTech Towers', quantityKg: 2200, pricePerKg: 18, status: 'available' },
+      ],
+      organizations: [
+        { id: 'org-1', name: 'EcoTech Towers Pvt Ltd', type: 'Business / Organization', licenseNo: 'GL-ORG-4412', quotaKg: 5000, status: 'verified' },
+        { id: 'org-2', name: 'GreenHaul Logistics', type: 'Collection Agency', licenseNo: 'GL-COL-1190', quotaKg: 25000, status: 'verified' },
+      ],
+      workers: [
+        { id: 'wrk-1', name: 'Raju Verma', zone: 'Zone A', vehicleId: 'EV-TRK-01', completedToday: 3, status: 'on_duty' },
+        { id: 'wrk-2', name: 'Kiran Das', zone: 'Zone B', vehicleId: 'EV-TRK-07', completedToday: 5, status: 'completed' },
+      ],
+      payments: [
+        { id: 'pay-1', invoiceNo: 'INV-2026-881', party: 'EcoTech Towers', type: 'Collection Subscription', amountInr: 14500, method: 'UPI', status: 'paid' },
+        { id: 'pay-2', invoiceNo: 'INV-2026-882', party: 'GreenCycle MRF', type: 'Marketplace Settlement', amountInr: 63000, method: 'NEFT', status: 'paid' },
+      ],
+      notifications: [
+        { id: 'not-1', title: 'Bin Overflow Alert: BIN-01', message: 'Central Metro Plaza reached 88% capacity.', read: false },
+        { id: 'not-2', title: 'North Industrial AQI Spike', message: 'PM2.5 reached 54.6 µg/m³ in Zone B.', read: false },
+      ],
+      complaints: [
+        { id: 'cmp-1', ticketNo: 'TKT-501', subject: 'Missed organic pickup 4th Cross', zone: 'Zone A', priority: 'high', status: 'in_progress' },
+        { id: 'cmp-2', ticketNo: 'TKT-502', subject: 'Odor near transfer station', zone: 'Zone B', priority: 'critical', status: 'open' },
+      ],
+      education: [
+        { id: 'edu-1', title: 'Plastic Resin Codes 1–7', points: 50, question: 'Which resin code is clear PET water bottles?', options: ['PET (1)', 'PVC (3)', 'PS (6)'], correct: 0, done: false },
+        { id: 'edu-2', title: 'Safe E-Waste Disposal', points: 80, question: 'Why must lithium batteries avoid regular compactors?', options: ['Fire / thermal risk', 'Too heavy', 'Dissolves'], correct: 0, done: false },
+      ],
+      community: [
+        { id: 'cam-1', title: 'Lakeview Zero-Plastic Sunday Drive', zone: 'Zone A', date: '2026-12-06', targetKg: 1200, participants: 84 },
+        { id: 'cam-2', title: 'Tech Corridor E-Waste Marathon', zone: 'Zone C', date: '2026-12-12', targetKg: 2500, participants: 142 },
+      ],
+      users: ROLES.map((r, i) => ({ id: 'usr-' + (i+1), name: r.name, email: r.email, role: r.id, zone: 'Zone A', status: 'active' })),
+      chat: [{ sender: 'ai', text: 'Hello! Ask GreenLoop AI about overflowing bins, AQI, recycling, or routes.' }],
+      config: { binThreshold: 85, aiAutoDispatch: true, pointsPerKg: 15 },
+      audit: ['Aarav Sharma (super_admin): Initialized GreenLoop 25-module engine'],
+    };
+
+    const CRUD_DEFS = {
+      waste: { title: 'Waste Management', fields: ['title', 'category', 'weightKg', 'zone'], defaults: { title: 'Recycled Paper Bundle', category: 'Paper', weightKg: 140, zone: 'Zone A' } },
+      reporting: { title: 'Smart Waste Reporting', fields: ['title', 'category', 'severity', 'location'], defaults: { title: 'Dumped plastic near park', category: 'Plastic', severity: 'high', location: '17.4480, 78.3820' } },
+      collections: { title: 'Collection Management', fields: ['address', 'wasteType', 'scheduledDate', 'worker'], defaults: { address: 'Sector 8 Commercial Plaza', wasteType: 'Organic', scheduledDate: '2026-12-03', worker: 'Raju Verma' } },
+      routes: { title: 'Route Management', fields: ['name', 'zone', 'driver', 'distanceKm'], defaults: { name: 'South Lake Express', zone: 'Zone A', driver: 'Kiran Das', distanceKm: 16.5 } },
+      recycling: { title: 'Recycling Management', fields: ['material', 'facility', 'inputKg', 'recoveredKg'], defaults: { material: 'Aluminum Cans', facility: 'GreenCycle MRF', inputKg: 600, recoveredKg: 570 } },
+      pollution: { title: 'Pollution Monitoring', fields: ['station', 'zone', 'aqi', 'waterPh'], defaults: { station: 'Lakeview Air Node', zone: 'Zone A', aqi: 54, waterPh: 7.3 } },
+      carbon: { title: 'Carbon Tracking', fields: ['entity', 'month', 'grossKg', 'offsetKg'], defaults: { entity: 'Metro Corp', month: 'Dec 2026', grossKg: 2800, offsetKg: 1900 } },
+      sustainability: { title: 'Sustainability Score', fields: ['entity', 'diversionRate', 'energyEfficiency', 'overallScore'], defaults: { entity: 'Tech Park Phase 3', diversionRate: 87, energyEfficiency: 90, overallScore: 89 } },
+      marketplace: { title: 'Recyclables Marketplace', fields: ['material', 'seller', 'quantityKg', 'pricePerKg'], defaults: { material: 'Clean Glass Cullet', seller: 'Aura Recovery', quantityKg: 900, pricePerKg: 24 } },
+      organizations: { title: 'Organization Management', fields: ['name', 'type', 'licenseNo', 'quotaKg'], defaults: { name: 'BioPack Industries', type: 'Organization', licenseNo: 'GL-ORG-7711', quotaKg: 3500 } },
+      workers: { title: 'Worker Management', fields: ['name', 'zone', 'vehicleId', 'completedToday'], defaults: { name: 'Mahesh Kumar', zone: 'Zone C', vehicleId: 'EV-TRK-09', completedToday: 2 } },
+      payments: { title: 'Payment Management', fields: ['party', 'type', 'amountInr', 'method'], defaults: { party: 'EcoTech Towers', type: 'Pickup Fee', amountInr: 4500, method: 'UPI' } },
+      complaints: { title: 'Complaint Management', fields: ['subject', 'zone', 'priority', 'status'], defaults: { subject: 'Broken smart bin lid', zone: 'Zone A', priority: 'medium', status: 'open' } },
+      users: { title: 'User Management', fields: ['name', 'email', 'role', 'zone'], defaults: { name: 'Deepak Nair', email: 'deepak@greenloop.eco', role: 'citizen', zone: 'Zone B' } },
+    };
+
+    function dispatchParam(method, endpoint, params) {
+      document.getElementById('paramLog').innerHTML =
+        `<strong>${method} ${endpoint}</strong> &nbsp;|&nbsp; Parameters: <code>${JSON.stringify(params)}</code>`;
+      db.audit.unshift(`${ROLES.find(r => r.id === db.currentRole).name}: ${method} ${endpoint}`);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => { t.style.display = 'none'; }, 3000);
+    }
+
+    function renderShell() {
+      const roleObj = ROLES.find(r => r.id === db.currentRole);
+      const allowed = ROLE_PERMISSIONS[db.currentRole];
+      if (!allowed.includes(db.activeModule)) db.activeModule = 'dashboard';
+
+      const nav = document.getElementById('sidebarNav');
+      nav.innerHTML = MODULES.filter(m => allowed.includes(m.id)).map(m => `
+        <button class="nav-btn ${db.activeModule === m.id ? 'active' : ''}" onclick="setModule('${m.id}')">
+          <span>${m.num}. ${m.name}</span>
+          <span class="nav-group">${m.group}</span>
+        </button>
+      `).join('');
+
+      const sw = document.getElementById('roleSwitcher');
+      sw.innerHTML = ROLES.map(r => `<option value="${r.id}" ${r.id === db.currentRole ? 'selected' : ''}>${r.label}</option>`).join('');
+      sw.onchange = (e) => {
+        db.currentRole = e.target.value;
+        dispatchParam('POST', '/api/auth/switch-role', { role: db.currentRole });
+        showToast(`Switched role to ${ROLES.find(r => r.id === db.currentRole).label}`);
+        renderShell();
+      };
+
+      const cur = MODULES.find(m => m.id === db.activeModule);
+      document.getElementById('pageTitle').textContent = `${cur.num}. ${cur.name}`;
+      document.getElementById('userStatus').textContent = `${roleObj.name} (${roleObj.label}) • ${db.userPoints} Green Points`;
+      renderModuleView();
+    }
+
+    window.setModule = function(id) {
+      db.activeModule = id;
+      renderShell();
+    };
+
+    function renderModuleView() {
+      const root = document.getElementById('viewRoot');
+      const m = db.activeModule;
+
+      if (m === 'dashboard') {
+        const totalKg = db.waste.reduce((s, w) => s + Number(w.weightKg), 0);
+        const recycledKg = db.waste.filter(w => w.status === 'recycled').reduce((s, w) => s + Number(w.weightKg), 0);
+        const co2 = db.waste.reduce((s, w) => s + Number(w.carbonSavedKg || 150), 0);
+        const avgAqi = Math.round(db.pollution.reduce((s, p) => s + Number(p.aqi), 0) / db.pollution.length);
+        root.innerHTML = `
+          <div class="grid-4">
+            <div class="card"><div class="kpi-label">Total Waste Tracked</div><div class="kpi-val">${totalKg} kg</div><div class="kpi-sub">${Math.round((recycledKg/Math.max(1,totalKg))*100)}% recycled</div></div>
+            <div class="card"><div class="kpi-label">CO2e Offset</div><div class="kpi-val">${co2.toFixed(1)} kg</div><div class="kpi-sub">Verified circular credits</div></div>
+            <div class="card"><div class="kpi-label">Smart Bins</div><div class="kpi-val">${db.bins.length}</div><div class="kpi-sub">${db.bins.filter(b => b.fillLevel >= db.config.binThreshold).length} overflow alert</div></div>
+            <div class="card"><div class="kpi-label">Avg City AQI</div><div class="kpi-val">${avgAqi}</div><div class="kpi-sub">${db.complaints.filter(c => c.status !== 'resolved').length} active tickets</div></div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <h3 style="margin-bottom:12px;">Waste Category Distribution</h3>
+              ${['Plastic','Organic','E-Waste'].map(cat => {
+                const kg = db.waste.filter(w => w.category === cat).reduce((s, w) => s + Number(w.weightKg), 0);
+                return `<div style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;"><span>${cat}</span><span>${kg} kg</span></div><div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100, (kg/600)*100)}%"></div></div></div>`;
+              }).join('')}
+            </div>
+            <div class="card-dark">
+              <h3>Quick Module Launch</h3>
+              <p style="font-size:12px;color:#a7f3d0;margin:6px 0 14px;">All 25 modules share live state and parameter validation.</p>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button class="btn btn-primary" onclick="setModule('classification')">AI Waste Classifier</button>
+                <button class="btn btn-primary" onclick="setModule('bins')">Smart Bin IoT</button>
+                <button class="btn btn-primary" onclick="setModule('routes')">Optimize Routes</button>
+                <button class="btn btn-primary" onclick="setModule('ai-assistant')">Open AI Chatbot</button>
+              </div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (m === 'classification') {
+        root.innerHTML = `
+          <div class="grid-2">
+            <form class="card" onsubmit="runClassify(event)">
+              <h3 style="margin-bottom:12px;">AI Waste Classification</h3>
+              <label style="font-size:12px;font-weight:600;">Item Name</label>
+              <input id="clsItem" value="Lithium Laptop Battery" required style="margin:4px 0 10px;" />
+              <label style="font-size:12px;font-weight:600;">Weight (kg)</label>
+              <input id="clsWeight" type="number" step="0.1" value="1.5" required style="margin:4px 0 14px;" />
+              <button class="btn btn-primary" type="submit">Run AI Classification</button>
+            </form>
+            <div class="card">
+              <h3 style="margin-bottom:10px;">Classification Results</h3>
+              ${db.classifications.map(c => `
+                <div style="padding:10px;border:1px solid #d1fae5;border-radius:12px;margin-bottom:8px;">
+                  <strong>${c.itemName}</strong> → <span class="badge">${c.detectedCategory}</span>
+                  <div style="font-size:12px;color:#475569;margin-top:4px;">Bin: ${c.recommendedBin} • ${c.confidence}% conf • +${c.estimatedPoints} pts</div>
+                </div>`).join('')}
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (m === 'bins') {
+        root.innerHTML = `<div class="grid-2">${db.bins.map(b => `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;">
+              <strong>${b.id} — ${b.location}</strong>
+              <span class="badge ${b.fillLevel >= db.config.binThreshold ? 'badge-crit' : ''}">${b.fillLevel}% Full</span>
+            </div>
+            <div style="font-size:12px;color:#64748b;margin-top:4px;">${b.zone} • ${b.wasteType} • Temp ${b.temp}°C • Battery ${b.battery}%</div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${b.fillLevel}%;background:${b.fillLevel >= 85 ? '#e11d48' : '#10b981'}"></div></div>
+            <div style="margin-top:12px;display:flex;gap:8px;">
+              <button class="btn btn-soft" onclick="pingBin('${b.id}', 15)">Empty Bin (15%)</button>
+              <button class="btn btn-danger" onclick="pingBin('${b.id}', 93)">Simulate Overflow (93%)</button>
+            </div>
+          </div>`).join('')}</div>`;
+        return;
+      }
+
+      if (m === 'rewards') {
+        root.innerHTML = `
+          <div class="card-dark" style="margin-bottom:18px;">
+            <div style="font-size:12px;color:#a7f3d0;">YOUR GREEN POINTS WALLET</div>
+            <div style="font-size:34px;font-weight:800;">${db.userPoints} pts</div>
+          </div>
+          <div class="grid-4">${db.rewards.map(r => `
+            <div class="card">
+              <span class="badge">${r.category}</span>
+              <h4 style="margin:10px 0 6px;">${r.title}</h4>
+              <div style="font-size:12px;color:#64748b;margin-bottom:12px;">Stock: ${r.stock}</div>
+              <button class="btn btn-primary" style="width:100%;" onclick="redeemReward('${r.id}')">Redeem • ${r.cost} pts</button>
+            </div>`).join('')}</div>`;
+        return;
+      }
+
+      if (m === 'notifications') {
+        root.innerHTML = db.notifications.map(n => `
+          <div class="card" style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+            <div><strong>${n.title}</strong><div style="font-size:12.5px;color:#475569;">${n.message}</div></div>
+            ${n.read ? '<span class="badge">Read</span>' : `<button class="btn btn-primary" onclick="markNotif('${n.id}')">Mark Read</button>`}
+          </div>`).join('');
+        return;
+      }
+
+      if (m === 'analytics') {
+        const totalWaste = db.waste.reduce((s, w) => s + Number(w.weightKg), 0);
+        const totalRevenue = db.payments.reduce((s, p) => s + Number(p.amountInr), 0);
+        root.innerHTML = `
+          <div class="grid-4">
+            <div class="card"><div class="kpi-label">Waste Volume</div><div class="kpi-val">${totalWaste} kg</div></div>
+            <div class="card"><div class="kpi-label">Active Routes</div><div class="kpi-val">${db.routes.length}</div></div>
+            <div class="card"><div class="kpi-label">Total Revenue</div><div class="kpi-val">₹${totalRevenue}</div></div>
+            <div class="card"><div class="kpi-label">MRF Batches</div><div class="kpi-val">${db.recycling.length}</div></div>
+          </div>
+          <div class="card">
+            <h3>Monthly Collection & Recycling Performance</h3>
+            <div style="display:flex;gap:20px;align-items:flex-end;height:180px;padding-top:20px;">
+              ${[{m:'Aug',v:65},{m:'Sep',v:74},{m:'Oct',v:82},{m:'Nov',v:91},{m:'Dec',v:96}].map(x => `
+                <div style="flex:1;text-align:center;">
+                  <div style="height:${x.v*1.4}px;background:linear-gradient(180deg,#10b981,#064e3b);border-radius:8px 8px 0 0;"></div>
+                  <div style="font-size:12px;font-weight:700;margin-top:6px;">${x.m} (${x.v}%)</div>
+                </div>`).join('')}
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (m === 'ai-assistant') {
+        root.innerHTML = `
+          <div class="card">
+            <h3 style="margin-bottom:12px;">GreenLoop Environmental AI Chatbot</h3>
+            <div style="height:280px;overflow-y:auto;background:#f8fafc;border-radius:12px;padding:14px;margin-bottom:12px;">
+              ${db.chat.map(c => `<div style="margin-bottom:8px;text-align:${c.sender === 'user' ? 'right' : 'left'};"><span style="display:inline-block;padding:8px 12px;border-radius:12px;background:${c.sender === 'user' ? '#059669' : '#d1fae5'};color:${c.sender === 'user' ? '#fff' : '#022c22'};font-size:13px;">${c.text}</span></div>`).join('')}
+            </div>
+            <form onsubmit="sendChat(event)" style="display:flex;gap:8px;">
+              <input id="chatInput" placeholder="Ask about bins, AQI, carbon, or recycling..." required />
+              <button class="btn btn-primary" type="submit">Send</button>
+            </form>
+          </div>`;
+        return;
+      }
+
+      if (m === 'education') {
+        root.innerHTML = `<div class="grid-2">${db.education.map(e => `
+          <div class="card">
+            <span class="badge">+${e.points} pts</span>
+            <h3 style="margin:8px 0;">${e.title}</h3>
+            <p style="font-size:13px;font-weight:600;margin-bottom:8px;">${e.question}</p>
+            ${e.options.map((o, idx) => `<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:5px;"><input style="width:auto;" type="radio" name="eq-${e.id}" value="${idx}" ${idx===0?'checked':''}/> ${o}</label>`).join('')}
+            <button class="btn btn-primary" style="margin-top:10px;" onclick="submitQuiz('${e.id}')">${e.done ? 'Completed' : 'Submit Quiz'}</button>
+          </div>`).join('')}</div>`;
+        return;
+      }
+
+      if (m === 'community') {
+        root.innerHTML = `<div class="grid-2">${db.community.map(c => `
+          <div class="card">
+            <span class="badge">${c.zone} • ${c.date}</span>
+            <h3 style="margin:8px 0;">${c.title}</h3>
+            <p style="font-size:13px;color:#475569;">Target: ${c.targetKg} kg • <strong>${c.participants}</strong> volunteers joined</p>
+            <button class="btn btn-primary" style="margin-top:12px;" onclick="rsvpCampaign('${c.id}')">Join Drive (+30 pts)</button>
+          </div>`).join('')}</div>`;
+        return;
+      }
+
+      if (m === 'super-admin') {
+        root.innerHTML = `
+          <div class="grid-3 grid-4">
+            <div class="card"><div class="kpi-label">Bin Overflow Threshold</div><div class="kpi-val">${db.config.binThreshold}%</div><button class="btn btn-soft" onclick="toggleThreshold()">Toggle 80/85%</button></div>
+            <div class="card"><div class="kpi-label">AI Auto Dispatch</div><div class="kpi-val">${db.config.aiAutoDispatch ? 'ON' : 'OFF'}</div><button class="btn btn-primary" onclick="toggleDispatch()">Toggle</button></div>
+            <div class="card"><div class="kpi-label">Points / kg Recycled</div><div class="kpi-val">${db.config.pointsPerKg}</div></div>
+          </div>
+          <div class="card"><h3>Platform Audit Log</h3><ul style="margin-top:10px;padding-left:18px;font-size:12.5px;color:#334155;">${db.audit.slice(0,8).map(a => `<li style="margin-bottom:4px;">${a}</li>`).join('')}</ul></div>`;
+        return;
+      }
+
+      if (m === 'auth') {
+        root.innerHTML = `
+          <div class="grid-2">
+            <div class="card">
+              <h3 style="margin-bottom:10px;">OTP Authentication Demo</h3>
+              <div style="display:flex;gap:8px;margin-bottom:10px;">
+                <input id="otpEmail" value="citizen@greenloop.eco" />
+                <button class="btn btn-primary" onclick="genOtp()">Generate OTP</button>
+              </div>
+              <div id="otpDisplay" style="font-size:12px;color:#047857;margin-bottom:10px;"></div>
+              <div style="display:flex;gap:8px;">
+                <input id="otpCode" placeholder="Enter 6-digit OTP" />
+                <button class="btn btn-soft" onclick="verifyOtp()">Verify OTP</button>
+              </div>
+            </div>
+            <div class="card-dark">
+              <h3>7-Role RBAC Matrix</h3>
+              <p style="font-size:12.5px;color:#a7f3d0;margin-top:6px;">Use the top-right dropdown to switch between Super Admin, Municipality, Collection Agency, Recycling Company, Field Worker, Citizen, and Business roles.</p>
+            </div>
+          </div>`;
+        return;
+      }
+
+      // Generic data-driven CRUD module renderer
+      const def = CRUD_DEFS[m];
+      if (def) {
+        const list = db[m];
+        const cols = Object.keys(list[0] || { id: '', status: '' });
+        root.innerHTML = `
+          <form class="card" style="margin-bottom:16px;" onsubmit="createCrud(event, '${m}')">
+            <h3 style="margin-bottom:10px;">Add ${def.title} Record</h3>
+            <div class="grid-4" style="margin-bottom:10px;">
+              ${def.fields.map(f => `
+                <div>
+                  <label style="font-size:11px;font-weight:700;text-transform:uppercase;color:#475569;">${f}</label>
+                  <input name="${f}" value="${def.defaults[f] ?? ''}" required />
+                </div>`).join('')}
+            </div>
+            <button class="btn btn-primary" type="submit">Submit to Backend API</button>
+          </form>
+          <div class="card" style="padding:0;overflow:hidden;">
+            <table>
+              <thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}<th>Actions</th></tr></thead>
+              <tbody>
+                ${list.map(row => `<tr>
+                  ${cols.map(c => `<td>${c === 'status' || c === 'severity' || c === 'priority' ? `<span class="badge">${row[c]}</span>` : row[c]}</td>`).join('')}
+                  <td>
+                    ${m === 'routes' ? `<button class="btn btn-soft" onclick="optimizeRoute('${row.id}')">AI Optimize</button>` : ''}
+                    ${m === 'marketplace' ? `<button class="btn btn-primary" onclick="buyMaterial('${row.id}')">Buy 100kg</button>` : ''}
+                    <button class="btn btn-danger" onclick="deleteCrud('${m}','${row.id}')">Delete</button>
+                  </td>
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      }
+    }
+
+    window.createCrud = function(e, m) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const obj = { id: `${m.slice(0,3)}-${Math.floor(100+Math.random()*899)}`, ...Object.fromEntries(fd.entries()) };
+      if (!obj.status) obj.status = 'active';
+      db[m].unshift(obj);
+      dispatchParam('POST', `/api/${m}`, obj);
+      showToast(`Created record in ${m}`);
+      renderModuleView();
+    };
+    window.deleteCrud = function(m, id) {
+      db[m] = db[m].filter(x => x.id !== id);
+      dispatchParam('DELETE', `/api/${m}/${id}`, { id });
+      showToast('Record deleted');
+      renderModuleView();
+    };
+    window.optimizeRoute = function(id) {
+      const r = db.routes.find(x => x.id === id);
+      r.distanceKm = Number((r.distanceKm * 0.86).toFixed(1));
+      r.efficiencyScore = Math.min(99, r.efficiencyScore + 3);
+      r.status = 'optimized';
+      dispatchParam('POST', `/api/routes/${id}/optimize`, { id });
+      showToast(`AI optimized route ${r.name}`);
+      renderModuleView();
+    };
+    window.buyMaterial = function(id) {
+      const item = db.marketplace.find(x => x.id === id);
+      const qty = Math.min(100, item.quantityKg);
+      item.quantityKg -= qty;
+      db.payments.unshift({ id: 'pay-' + Date.now(), invoiceNo: 'INV-' + Math.floor(100+Math.random()*899), party: ROLES.find(r=>r.id===db.currentRole).name, type: item.material, amountInr: qty * item.pricePerKg, method: 'UPI', status: 'paid' });
+      dispatchParam('POST', `/api/marketplace/${id}/order`, { quantityKg: qty, paymentMethod: 'UPI' });
+      showToast(`Ordered ${qty}kg of ${item.material} (Invoice created)`);
+      renderModuleView();
+    };
+    window.runClassify = function(e) {
+      e.preventDefault();
+      const itemName = document.getElementById('clsItem').value;
+      const weightKg = Number(document.getElementById('clsWeight').value);
+      const isEwaste = /battery|laptop|phone|wire/i.test(itemName);
+      const res = {
+        id: 'cls-' + Date.now(),
+        itemName,
+        detectedCategory: isEwaste ? 'E-Waste / Hazardous' : 'Plastic / Recyclable',
+        confidence: 96.4,
+        recommendedBin: isEwaste ? 'Red E-Waste Dropoff' : 'Blue Dry Recyclables',
+        co2SavedKg: Number((weightKg * (isEwaste ? 5.0 : 1.7)).toFixed(2)),
+        estimatedPoints: Math.round(weightKg * (isEwaste ? 80 : 25)),
+      };
+      db.classifications.unshift(res);
+      db.userPoints += res.estimatedPoints;
+      dispatchParam('POST', '/api/classification/classify', { itemName, weightKg });
+      showToast(`Classified as ${res.detectedCategory} (+${res.estimatedPoints} pts)`);
+      renderShell();
+    };
+    window.pingBin = function(id, level) {
+      const b = db.bins.find(x => x.id === id);
+      b.fillLevel = level;
+      if (level >= db.config.binThreshold) {
+        db.notifications.unshift({ id: 'not-' + Date.now(), title: `Bin Overflow Alert: ${id}`, message: `${b.location} reached ${level}%`, read: false });
+      }
+      dispatchParam('POST', `/api/bins/${id}/telemetry`, { fillLevel: level });
+      showToast(`Bin ${id} updated to ${level}%`);
+      renderModuleView();
+    };
+    window.redeemReward = function(id) {
+      const r = db.rewards.find(x => x.id === id);
+      if (db.userPoints < r.cost) return showToast('Insufficient Green Points');
+      db.userPoints -= r.cost;
+      r.stock -= 1;
+      dispatchParam('POST', '/api/rewards/redeem', { rewardId: id });
+      showToast(`Redeemed ${r.title}`);
+      renderShell();
+    };
+    window.markNotif = function(id) {
+      const n = db.notifications.find(x => x.id === id);
+      n.read = true;
+      dispatchParam('PATCH', `/api/notifications/${id}/read`, { read: true });
+      showToast('Marked notification read');
+      renderModuleView();
+    };
+    window.sendChat = function(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const msg = input.value.trim();
+      if (!msg) return;
+      db.chat.push({ sender: 'user', text: msg });
+      const reply = /bin|overflow/i.test(msg)
+        ? `Overflowing bins: ${db.bins.filter(b => b.fillLevel >= db.config.binThreshold).map(b => b.id).join(', ') || 'None'}.`
+        : /aqi|air|pollution/i.test(msg)
+        ? `Zone B North Ring shows AQI 138 (moderate alert). Recommend dust suppression.`
+        : `GreenLoop AI: Tracking ${db.waste.length} waste records and ${db.routes.length} active EV routes.`;
+      db.chat.push({ sender: 'ai', text: reply });
+      dispatchParam('POST', '/api/ai-assistant/chat', { message: msg, contextZone: 'All Zones' });
+      renderModuleView();
+    };
+    window.submitQuiz = function(id) {
+      const mod = db.education.find(e => e.id === id);
+      const sel = Number(document.querySelector(`input[name="eq-${id}"]:checked`).value);
+      dispatchParam('POST', `/api/education/${id}/complete`, { selectedIndex: sel });
+      if (sel === mod.correct) {
+        if (!mod.done) { mod.done = true; db.userPoints += mod.points; }
+        showToast(`Passed! +${mod.points} Green Points`);
+        renderShell();
+      } else {
+        showToast('Incorrect answer, try again!');
+      }
+    };
+    window.rsvpCampaign = function(id) {
+      const c = db.community.find(x => x.id === id);
+      c.participants += 1;
+      db.userPoints += 30;
+      dispatchParam('POST', `/api/community/${id}/rsvp`, { campaignId: id });
+      showToast(`Joined ${c.title} (+30 pts)`);
+      renderShell();
+    };
+    window.toggleThreshold = function() {
+      db.config.binThreshold = db.config.binThreshold === 85 ? 80 : 85;
+      dispatchParam('PATCH', '/api/super-admin/config', { binAlertThresholdPct: db.config.binThreshold });
+      renderModuleView();
+    };
+    window.toggleDispatch = function() {
+      db.config.aiAutoDispatch = !db.config.aiAutoDispatch;
+      dispatchParam('PATCH', '/api/super-admin/config', { aiAutoDispatch: db.config.aiAutoDispatch });
+      renderModuleView();
+    };
+    window.genOtp = function() {
+      const email = document.getElementById('otpEmail').value;
+      db.otpGenerated = String(Math.floor(100000 + Math.random()*899999));
+      dispatchParam('POST', '/api/auth/request-otp', { email });
+      document.getElementById('otpDisplay').innerHTML = `Generated OTP: <strong>${db.otpGenerated}</strong>`;
+    };
+    window.verifyOtp = function() {
+      const code = document.getElementById('otpCode').value;
+      const email = document.getElementById('otpEmail').value;
+      dispatchParam('POST', '/api/auth/verify-otp', { email, otp: code });
+      showToast(code === db.otpGenerated && code ? 'OTP Verified! Session authenticated.' : 'Invalid OTP');
+    };
+
+    renderShell();
+  </script>
+</body>
+</html>

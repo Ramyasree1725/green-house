@@ -1,0 +1,13 @@
+{
+  "name": "greenloop-ecosystem",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GreenLoop - Smart Environmental & Waste Management Ecosystem (25 Modules, 7 Roles)",
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:frontend": "npm --prefix frontend run build",
+    "start:backend": "npm --prefix backend start"
+  }
+}
